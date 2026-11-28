@@ -119,3 +119,9 @@ Mark key for this section: [x] in the code · [~] built differently from what wa
 ### Rebuild from a fresh clone (not run in this check)
 
 The files named in `package.json` `files`, plus `src/`, `tsconfig.json` and `pnpm-lock.yaml`, are on `main`. The commands are `pnpm install --frozen-lockfile` and then `pnpm run verify`. Real-worker tests need a Python that has `soup-cli`.
+
+### Notes
+
+- The per-chat Python interpreter field is absent on purpose: it was removed (commit `6feda14`; `SOUP-CHAT2-BUILD-SPEC-v2.md`), and chats use the global `python` setting. `README.md` still says it is available per chat and needs correcting.
+- A drift that spans several turns has no "across turns" label on the live card.
+- The unmerged spec this section was checked against is kept as history in `archive/SOUP-REMAINING-BUILD-SPEC.md`.
