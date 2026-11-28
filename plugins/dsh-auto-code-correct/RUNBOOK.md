@@ -46,7 +46,7 @@ pnpm test
 pnpm run build
 mkdir -p dist
 pnpm pack --pack-destination dist
-dsh plugin --profile web add ./dist/dsh-auto-code-correct-0.1.13.tgz
+dsh plugin --profile web add ./dist/dsh-auto-code-correct-0.1.14.tgz
 dsh --profile web --dump-config
 ```
 
@@ -69,7 +69,7 @@ pnpm install --no-frozen-lockfile
 pnpm run verify
 mkdir -p dist
 pnpm pack --pack-destination dist
-dsh plugin --profile web add ./dist/dsh-auto-code-correct-0.1.13.tgz
+dsh plugin --profile web add ./dist/dsh-auto-code-correct-0.1.14.tgz
 dsh --profile web --dump-config
 ```
 
