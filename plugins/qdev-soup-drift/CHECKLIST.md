@@ -84,3 +84,38 @@ Mark key: [x] done and in the repo · [~] built, not verified live · [ ] not bu
 4. **Version.** Plan §5 says 0.7.0; spec §9 and `package.json` say 0.8.0.
 5. **Bypass and register.** In the spec (B1–B6) only, not in the plan or hand-off. Keep them as a new section, or fold them into §9?
 6. **Register placement.** Inside the Mentor card (built) or as its own `conversation.view` View (allowed, not built)?
+
+## F. Did we build it? The "remaining build" steps and the 2026-11-12 decisions (added 2026-11-28)
+
+Checked by **reading the code on `main` at `d29a902`** (SOUP 0.10.0). No test, build or Harness run was part of this check, so `[x]` here means "the code is there", not "seen working". Paths are relative to this folder; line numbers are for that commit. The source was a build spec that never reached `main`; each row below stands on its own.
+
+Mark key for this section: [x] in the code · [~] built differently from what was asked · [ ] not in the code · [?] owner decision still open.
+
+### Gentle Mentor and telemetry
+
+- [x] First drift sends the one fixed sentence. `reanchor.mjs:5`.
+- [x] Second drift sends the Mentor message, the current plan and any amendments. `reanchor.mjs:9`.
+- [x] Third drift asks the human, once. `reanchor.mjs:155`.
+- [x] Per chat, in the SOUP tab: read-only original plan, editable current plan, Mentor message and amendments, `Use default`, and the first-drift sentence shown read-only. `client.js:598`.
+- [x] Saved edits are limited and validated, kept in their own storage domain, owner-only, and refused when monitoring is off. `mentor-context.mjs`, `src/storage.ts`, `src/routes.ts`.
+- [x] Last 50 calculations and last 50 markers per chat; a reminder is marked only once delivered. `src/mentor-host.ts:167`, `src/index.ts:217`.
+- [~] That history was to be memory-only. It is now saved per chat and restored after a restart (recorded in `ROADMAP.md`).
+- [~] Mentor edits and live data were to use a new `session-view` route. They use `session-status` and the status route instead. `client.js:10`.
+- [~] Per-chat intervention switch: the switch works, but is labelled `Gentle Mentor` (`client.js:276`). The asked label `Mentor intervention (this chat)` and hint `Off: SOUP still observes, detects and records drift.` are not in the code.
+- [ ] A failed human question should show as an error on that chat, ahead of "escalated". `mentorError` is declared (`src/types.ts:53`) and read (`src/live-view.ts:115`) but never assigned. The failure is recorded on the question's record and the global status (`mentor-actions.mjs`, the `human-escalation` catch), while the chat's own state does not become `error`.
+
+### The per-chat SOUP tab
+
+- [x] KL line with threshold and markers. `client.js:517`.
+- [x] Score, threshold, average, session events, assistant messages, Mentor deliveries and the accountability line are shown per chat. `client.js:373`, `client.js:504`.
+- [x] The live card is no longer in Settings → SOUP Drift, and nothing is placed in the composer dock.
+- [~] Asked on 2026-11-12: one full-width panel titled `WHAT SOUP SEES RIGHT NOW` below RUNTIME, with no switch. Built: separate tabs (Settings, Live, Mentor, Details, Convergence, Register), no panel of that title. `client.js:1344`. This supersedes the Feature 3 line in section A, which describes a two-way switch. No written decision for the change was found.
+
+### To confirm
+
+- [?] The right-sidebar guide entry was recorded as dropped (section "Dropped by owner decision"), but `main` still registers a right-sidebar SOUP pane (`client.js`, `SoupSidebarTab`). Keep it or remove it?
+- [?] A prompt should never cover the transcript or composer. The third-drift question uses the Harness's own question dialog. Is that the prompt that was blocking?
+
+### Rebuild from a fresh clone (not run in this check)
+
+The files named in `package.json` `files`, plus `src/`, `tsconfig.json` and `pnpm-lock.yaml`, are on `main`. The commands are `pnpm install --frozen-lockfile` and then `pnpm run verify`. Real-worker tests need a Python that has `soup-cli`.
