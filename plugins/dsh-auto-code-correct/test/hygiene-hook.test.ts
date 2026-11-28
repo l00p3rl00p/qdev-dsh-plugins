@@ -1,17 +1,43 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { DEFAULT_HYGIENE, gitLocations, readEffectiveHygiene, syncGitHygiene } from '../src/hygiene-hook.js'
 
+// The built CLI that ships with the plugin (committed under lib/).
+const shippedCli = fileURLToPath(new URL('../lib/cli.js', import.meta.url))
 const roots: string[] = []
+
+function git(cwd: string, args: string[], env = process.env) {
+  return spawnSync('git', args, { cwd, env, encoding: 'utf8' })
+}
+/** A temporary repository, refused unless its hooks live inside it. */
 function repository(): string {
-  const root = mkdtempSync(join(tmpdir(), 'acc-git-hygiene-'))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'acc-git-hygiene-')))
   roots.push(root)
-  const result = spawnSync('git', ['init', '-q', root], { encoding: 'utf8' })
+  const result = git(root, ['init', '-q'])
   if (result.status !== 0) throw new Error(result.stderr || 'git init failed')
+  // Fail before writing anything if git configuration isolation is ever lost.
+  const hookDir = gitLocations(root)!.hookDir
+  if (!hookDir.startsWith(root + sep)) throw new Error(`Refusing to touch hooks outside the test: ${hookDir}`)
   return root
+}
+function existingHook(root: string, body: string): string {
+  const hookDir = gitLocations(root)!.hookDir
+  mkdirSync(hookDir, { recursive: true })
+  const hook = join(hookDir, 'pre-commit')
+  writeFileSync(hook, `#!/bin/sh\n${body}\n`, { mode: 0o755 })
+  return hook
 }
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -20,8 +46,7 @@ afterEach(() => {
 describe('default-on Git hygiene projection and native pre-commit integration', () => {
   it('uses Gitleaks, ShellCheck and staged Git diff checks by default', () => {
     expect(DEFAULT_HYGIENE).toEqual(['git-diff', 'gitleaks', 'shellcheck'])
-    const root = repository()
-    expect(readEffectiveHygiene(root)).toEqual({
+    expect(readEffectiveHygiene(repository())).toEqual({
       enabled: true,
       checks: ['git-diff', 'gitleaks', 'shellcheck'],
     })
@@ -35,17 +60,13 @@ describe('default-on Git hygiene projection and native pre-commit integration', 
     expect(existsSync(policy)).toBe(true)
     expect(readFileSync(policy, 'utf8')).toContain('"gitleaks"')
     expect(readFileSync(hook, 'utf8')).toContain('acc-tools hygiene')
-    expect(readEffectiveHygiene(root).enabled).toBe(true)
     const original = readFileSync(hook, 'utf8')
     syncGitHygiene(root, { enabled: true, checks: [...DEFAULT_HYGIENE] })
     expect(readFileSync(hook, 'utf8')).toBe(original)
   })
   it('retains existing hooks and allows a persisted off switch', () => {
     const root = repository()
-    const hookDir = gitLocations(root)!.hookDir
-    mkdirSync(hookDir, { recursive: true })
-    const hook = join(hookDir, 'pre-commit')
-    writeFileSync(hook, '#!/bin/sh\necho previous-hook\n', { mode: 0o755 })
+    const hook = existingHook(root, 'echo previous-hook')
     syncGitHygiene(root, { enabled: true, checks: [...DEFAULT_HYGIENE] })
     const content = readFileSync(hook, 'utf8')
     expect(content).toContain('echo previous-hook')
@@ -53,33 +74,43 @@ describe('default-on Git hygiene projection and native pre-commit integration', 
     syncGitHygiene(root, { enabled: false, checks: [...DEFAULT_HYGIENE] })
     expect(readEffectiveHygiene(root).enabled).toBe(false)
     expect(readFileSync(hook, 'utf8')).toBe(content)
-  }, 30000)
-  it('blocks a Git commit when ACC hygiene fails, even if an older hook follows', () => {
+  })
+  it('blocks a bad commit with the shipped CLI, then runs the older hook on a clean one', () => {
     const root = repository()
-    const loc = gitLocations(root)!
-    mkdirSync(loc.hookDir, { recursive: true })
-    writeFileSync(join(loc.hookDir, 'pre-commit'), '#!/bin/sh\necho original > original-ran\n', {
+    existingHook(root, 'echo original > original-ran')
+    // git-diff only, so the test needs no tool beyond git and node.
+    syncGitHygiene(root, { enabled: true, checks: ['git-diff'] })
+    // Put the shipped CLI on PATH as acc-tools, the name the hook looks for.
+    const bin = join(root, '.git', 'test-bin')
+    mkdirSync(bin)
+    writeFileSync(join(bin, 'acc-tools'), `#!/bin/sh\nexec '${process.execPath}' '${shippedCli}' "$@"\n`, {
       mode: 0o755,
     })
-    syncGitHygiene(root, { enabled: true, checks: [...DEFAULT_HYGIENE] })
-    const bin = join(root, '.fake-bin')
-    mkdirSync(bin)
-    writeFileSync(join(bin, 'acc-tools'), '#!/bin/sh\nexit 23\n', { mode: 0o755 })
-    writeFileSync(join(root, 'example.txt'), 'example\n')
-    const env = { ...process.env, PATH: bin + ':' + (process.env.PATH ?? '') }
-    expect(spawnSync('git', ['add', 'example.txt'], { cwd: root, env }).status).toBe(0)
-    const commit = spawnSync(
-      'git',
-      ['-c', 'user.name=ACC Test', '-c', 'user.email=acc@example.invalid', 'commit', '-m', 'must block'],
-      { cwd: root, env, encoding: 'utf8' },
-    )
-    expect(commit.status).not.toBe(0)
+    const env = { ...process.env, PATH: bin + delimiter + (process.env.PATH ?? '') }
+    const commit = () =>
+      git(
+        root,
+        ['-c', 'user.name=ACC Test', '-c', 'user.email=acc@example.invalid', 'commit', '-m', 'test'],
+        env,
+      )
+
+    writeFileSync(join(root, 'example.txt'), 'trailing space \n')
+    expect(git(root, ['add', 'example.txt']).status).toBe(0)
+    const blocked = commit()
+    expect(blocked.status).not.toBe(0)
+    expect(blocked.stdout + blocked.stderr).toContain('trailing whitespace')
     expect(existsSync(join(root, 'original-ran'))).toBe(false)
+
+    writeFileSync(join(root, 'example.txt'), 'clean\n')
+    expect(git(root, ['add', 'example.txt']).status).toBe(0)
+    const accepted = commit()
+    expect(accepted.status, accepted.stderr).toBe(0)
+    expect(accepted.stdout + accepted.stderr).toContain('PASS git-diff')
+    expect(existsSync(join(root, 'original-ran'))).toBe(true)
   }, 30000)
-  it('uses the Git configured hooksPath without discarding hooks', () => {
+  it('uses a repository-configured hooksPath', () => {
     const root = repository()
-    const configured = spawnSync('git', ['config', 'core.hooksPath', '.custom-hooks'], { cwd: root })
-    expect(configured.status).toBe(0)
+    expect(git(root, ['config', 'core.hooksPath', '.custom-hooks']).status).toBe(0)
     syncGitHygiene(root, { enabled: true, checks: [...DEFAULT_HYGIENE] })
     expect(existsSync(join(root, '.custom-hooks', 'pre-commit'))).toBe(true)
   })
