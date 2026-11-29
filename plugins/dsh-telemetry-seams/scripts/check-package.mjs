@@ -34,9 +34,11 @@ function requireFile(rel) {
   return readFileSync(p, 'utf8')
 }
 
-check('GitHub subdirectory source install builds assets', () => {
+// Packaging contract (root LESSONS.md, 2026-11-11): lib/ is committed with the source and the
+// package must NOT rely on a prepare hook, because pnpm blocks Git-hosted build scripts.
+check('package has no prepare hook; built lib/ ships with the source', () => {
   const pkg = JSON.parse(requireFile('package.json'))
-  if (pkg.scripts?.prepare !== 'pnpm run build && pnpm run check:package') throw new Error('GitHub install must compile Host and Web assets via prepare')
+  if (pkg.scripts?.prepare) throw new Error('remove the prepare script; commit the built lib/ instead')
 })
 
 // 1. Required built files
