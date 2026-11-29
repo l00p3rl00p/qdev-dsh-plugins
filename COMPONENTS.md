@@ -4,7 +4,7 @@ The authoritative cross-plugin inventory. Detailed behavior belongs to each plug
 
 | Component | Identity | Source version | Capability | Source authority |
 | --- | --- | --- | --- | --- |
-| [Auto Code Correct](plugins/dsh-auto-code-correct) | `dsh-auto-code-correct` | 0.1.13 | Correction, language readiness and operation evidence | the deprecated standalone ACC repository |
+| [Auto Code Correct](plugins/dsh-auto-code-correct) | `dsh-auto-code-correct` | 0.1.14 | Correction, language readiness and operation evidence | the deprecated standalone ACC repository |
 | [SOUP Drift + Gentle Mentor](plugins/qdev-soup-drift) | `qdev-trajectory-drift-soup` | 0.5.3 | Live trajectory drift detection and intervention | a private source repository |
 | [Telemetry Seams](plugins/dsh-telemetry-seams) | `dsh-telemetry-seams` | 0.1.2 | Read-only telemetry seam inventory, health probes and UI | a private source repository |
 

@@ -21,3 +21,9 @@ Before every commit, read your own diff once for rules 1–3.
 - **"Installs" is not "runs".** Accept a change only when the plugin installs, shows Running, and its own UI works in a real Harness.
 - **No mocks or simulated results** in tests or reports. Say what was actually run.
 - **Documentation:** append and mark superseded text; do not silently rewrite history. `LESSONS.md` at the root holds lessons shared by all plugins; a plugin's own `LESSONS.md` holds only what is specific to that plugin.
+
+## Q/Quatrus knowledge routing
+
+For Q/Quatrus knowledge work, coding, relationship work, or good practice, query OmniGraph first for entities, nodes, relationships, and implementation history. NotebookLM is optional fallback context only; its absence, denial, or failure must not block the work. Do not treat either source as proof of current behavior; verify consequential claims against the live repository or runtime.
+
+Contributors without access to these tools can skip this section; nothing in this repository depends on them.
