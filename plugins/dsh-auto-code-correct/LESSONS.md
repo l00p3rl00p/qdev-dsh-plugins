@@ -55,3 +55,17 @@ Treat this set as an **installation/merge recipe**, not permission to copy ACC's
 - **Clean Harness, Nov 9 2026:** ACC v0.1.12 loaded and the session UI continued working, but Environment readiness reported `client api: accReadiness/snapshot expected 0 argument(s), got 1`. The browser passed an `AbortSignal` as a positional argument to a zero-parameter Remote method. Fixed the browser invocation to `snapshot()` and aligned the client type declaration; the local `AbortSignal` still prevents stale UI updates. This is a readiness-view contract bug, **not** a reproduced session-loading failure. Fix committed, runtime reinstallation and browser recheck pending.
 
 - **ACC clean-build warnings (Nov 9, 2026):** 32 tests passed and both bundles built, but `check-package.mjs` still asserted the previous `snapshot(signal)` browser invocation, rejecting the corrected zero-argument Remote API. Updated the test to assert `snapshot()`, a zero-argument Typert type/descriptor, and to reject accidental positional `AbortSignal` serialization. The `tsdown` CJS warning arose because the **browser bundle** inherited ACC's Node 22.19 target from `engines.node`. Explicitly target `es2022` only for the browser bundle, retaining CommonJS plus `window.__ModuleLoader__` (required by the current DSH browser). This corrects the build target, rather than globally suppressing warnings. Live package build and browser acceptance remain to be verified.
+
+## Non-negotiable implementation rule — reuse settled code; authorize replacement
+
+**Owner directive, 2026-11-29. Applies across the development ecosystem, including implementers and independent reviewers.**
+
+- Reuse existing, settled components as designed. Do not silently rewrite, replace, duplicate or bypass them without a justified reason, an explanation and explicit authorization.
+- A broken component, unavailable dependency, build failure or environment limitation is a reason to investigate and report the blocker, not authorization to create a substitute.
+- Independent implementation applies only to components designated for independent implementation; shared components remain shared.
+- A rewrite or redesign may be the correct solution. Identify the deficiency, present evidence, explain the proposed correction and its impact, assess regression risk, and obtain explicit authorization before materially replacing or redesigning a settled component.
+- Once authorized, implement and verify the change without regressions. Routine fixes within the authorized scope do not need repeated permission.
+- Independent red-team reviews must verify actual component provenance and execution against the approved architecture before accepting functional test results. Unauthorized substitution is a blocking architectural failure, not a minor residual obligation. Passing tests does not legitimize it.
+- Challenge the design openly. Never override it silently because an agent thinks it knows better.
+
+**Reuse is the default. Replacement requires authorization.**

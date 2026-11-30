@@ -18,3 +18,17 @@ Shared package and recovery rules: [../plugin-lessons.md](../plugin-lessons.md).
 - A missing `DSH_PROFILE` removes useful attribution; preserve unknown provenance rather than inventing a profile.
 - Session JSONL absence may be expected under `FEEDBACK_ONLY` and is not inherently a failure.
 - Agent and UI views should use the same inventory service. Keep it read-only; it must not become an exporter.
+
+## Non-negotiable implementation rule — reuse settled code; authorize replacement
+
+**Owner directive, 2026-11-29. Applies across the development ecosystem, including implementers and independent reviewers.**
+
+- Reuse existing, settled components as designed. Do not silently rewrite, replace, duplicate or bypass them without a justified reason, an explanation and explicit authorization.
+- A broken component, unavailable dependency, build failure or environment limitation is a reason to investigate and report the blocker, not authorization to create a substitute.
+- Independent implementation applies only to components designated for independent implementation; shared components remain shared.
+- A rewrite or redesign may be the correct solution. Identify the deficiency, present evidence, explain the proposed correction and its impact, assess regression risk, and obtain explicit authorization before materially replacing or redesigning a settled component.
+- Once authorized, implement and verify the change without regressions. Routine fixes within the authorized scope do not need repeated permission.
+- Independent red-team reviews must verify actual component provenance and execution against the approved architecture before accepting functional test results. Unauthorized substitution is a blocking architectural failure, not a minor residual obligation. Passing tests does not legitimize it.
+- Challenge the design openly. Never override it silently because an agent thinks it knows better.
+
+**Reuse is the default. Replacement requires authorization.**

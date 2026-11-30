@@ -341,3 +341,17 @@ text in this repository that describes `prepare`, `allowBuilds`, or Git build ap
 - **Rule 2 — check the worker the way the plugin launches it.** Before calling a worker operational, run the exact command with an empty input in the production environment (`python3 soup_worker.py` with no `PYTHONPATH`). A passing test run under a different environment proves nothing about the launch.
 - **Rule 3 — no machine paths in tracked code.** The fix is the `python` setting (`<path-to-python>`, an interpreter that has `soup_cli`). Do not hard-code it in the plugin; that would break on any other machine and conflicts with the spec's placeholder rule.
 - **Status:** cause confirmed by running the worker; the setting itself is owner-applied in the Harness config and is not verified in the live UI yet.
+
+## Non-negotiable implementation rule — reuse settled code; authorize replacement
+
+**Owner directive, 2026-11-29. Applies across the development ecosystem, including implementers and independent reviewers.**
+
+- Reuse existing, settled components as designed. Do not silently rewrite, replace, duplicate or bypass them without a justified reason, an explanation and explicit authorization.
+- A broken component, unavailable dependency, build failure or environment limitation is a reason to investigate and report the blocker, not authorization to create a substitute.
+- Independent implementation applies only to components designated for independent implementation; shared components remain shared.
+- A rewrite or redesign may be the correct solution. Identify the deficiency, present evidence, explain the proposed correction and its impact, assess regression risk, and obtain explicit authorization before materially replacing or redesigning a settled component.
+- Once authorized, implement and verify the change without regressions. Routine fixes within the authorized scope do not need repeated permission.
+- Independent red-team reviews must verify actual component provenance and execution against the approved architecture before accepting functional test results. Unauthorized substitution is a blocking architectural failure, not a minor residual obligation. Passing tests does not legitimize it.
+- Challenge the design openly. Never override it silently because an agent thinks it knows better.
+
+**Reuse is the default. Replacement requires authorization.**
