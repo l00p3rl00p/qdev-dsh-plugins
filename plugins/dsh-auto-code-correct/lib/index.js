@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import z from "@deepseek-ai/schemastery";
 import { createUserMessage } from "@deepseek-ai/dsh-llm";
-import { appendPluginRecord } from "@deepseek-ai/dsh-session";
+import { appendPluginRecord } from "@deepseek-ai/dsh-session-store";
 
 //#region src/commands.ts
 const cliPath = fileURLToPath(new URL("./cli.js", import.meta.url));

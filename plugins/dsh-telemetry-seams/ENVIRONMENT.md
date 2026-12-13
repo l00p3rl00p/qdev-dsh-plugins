@@ -49,6 +49,8 @@ Plugin engine constraint: `"dsh": ">=0.2.1-0 <0.3.0"`
 
 > **Superseded 2026-12-13:** the `<0.3.0` cap was an artificial pin and is removed. The constraint is now `"dsh": ">=0.2.1-0"`, with no upper bound, in `engines` and `peerDependencies`.
 
+> **Superseded 2026-12-13 (later):** no plugin declares a DSH version. `engines.dsh` is removed and every `@deepseek-ai/dsh-*` peer is `"*"`.
+
 ## Collector version and health
 
 The OTEL Collector health endpoint at `http://otel-collector:13133/` returns:

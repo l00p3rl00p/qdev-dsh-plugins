@@ -34,8 +34,7 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-0"
+    "node": "^22.19.0 || >=24.0.0"
   },
   "dsh": {
     "bundle": {
@@ -54,9 +53,9 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/dsh-tools": ">=0.2.1-0",
+    "@deepseek-ai/dsh-tools": "*",
     "react": "^18.2.0",
-    "@deepseek-ai/dsh-client-ui-conversation": ">=0.2.1-0"
+    "@deepseek-ai/dsh-client-ui-conversation": "*"
   },
   "dependencies": {},
   "devDependencies": {
